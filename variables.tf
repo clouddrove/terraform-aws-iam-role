@@ -44,6 +44,44 @@ variable "enabled" {
   description = "Whether to create Iam role."
 }
 
+variable "instance_profile" {
+  description = "Set to {} to create an EC2 instance profile using the standard IAM role's name and path. Override either field if needed."
+  type = object({
+    name = optional(string)
+    path = optional(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.instance_profile == null || (var.service_linked_role == null && !var.oidc_enabled && var.provider_url == "")
+    error_message = "Instance profiles require a standard IAM role. Omit instance_profile for service-linked and GitHub OIDC roles."
+  }
+}
+
+variable "service_linked_role" {
+  description = "Create a service-linked role for the specified AWS service. Only set custom_suffix for services that support it."
+  type = object({
+    aws_service_name = string
+    custom_suffix    = optional(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.service_linked_role == null ? true : try(trimspace(var.service_linked_role.aws_service_name) != "", false)
+    error_message = "Provide a non-empty aws_service_name for the service-linked role."
+  }
+
+  validation {
+    condition     = var.service_linked_role == null || (!var.oidc_enabled && var.provider_url == "")
+    error_message = "Use separate module instances for service-linked and GitHub OIDC roles."
+  }
+
+  validation {
+    condition     = var.service_linked_role == null ? true : (!var.policy_enabled && length(var.managed_policy_arns) == 0 && var.assume_role_policy == null)
+    error_message = "AWS manages the trust and permissions of service-linked roles. Omit assume_role_policy, policy_enabled and managed_policy_arns."
+  }
+}
+
 variable "assume_role_policy" {
   type        = string
   default     = null

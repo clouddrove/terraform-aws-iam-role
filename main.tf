@@ -15,14 +15,19 @@ module "labels" {
 }
 
 locals {
-  # user supplied OIDC settings -> this module call is meant for GitHub OIDC
-  oidc_configured = var.provider_url != ""
+  create_service_linked_role = var.enabled && var.service_linked_role != null
+  create_oidc                = var.enabled && !local.create_service_linked_role && var.oidc_enabled
+  create_role                = var.enabled && !local.create_service_linked_role && !var.oidc_enabled && var.provider_url == ""
+}
 
-  # GitHub OIDC role + provider + policies
-  create_oidc = var.enabled && var.oidc_enabled
+# AWS supplies the role name, trust policy and permissions for this service.
+resource "aws_iam_service_linked_role" "default" {
+  count = local.create_service_linked_role ? 1 : 0
 
-  # normal IAM role: only when this is NOT an OIDC call
-  create_role = var.enabled && !var.oidc_enabled && !local.oidc_configured
+  aws_service_name = var.service_linked_role.aws_service_name
+  custom_suffix    = var.service_linked_role.custom_suffix
+  description      = var.description
+  tags             = module.labels.tags
 }
 
 ##-----------------------------------------------------------------------------
@@ -38,6 +43,15 @@ resource "aws_iam_role" "default" {
   max_session_duration  = var.max_session_duration
   permissions_boundary  = var.permissions_boundary
   tags                  = module.labels.tags
+}
+
+resource "aws_iam_instance_profile" "default" {
+  count = local.create_role && var.instance_profile != null ? 1 : 0
+
+  name = coalesce(var.instance_profile.name, aws_iam_role.default[0].name)
+  path = coalesce(var.instance_profile.path, var.path)
+  role = aws_iam_role.default[0].name
+  tags = module.labels.tags
 }
 
 ##-----------------------------------------------------------------------------

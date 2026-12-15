@@ -70,6 +70,17 @@ This table contains both Prerequisites and Providers:
 
 **IMPORTANT:** Since the master branch used in source varies based on new modifications, we recommend using the [release versions](https://github.com/clouddrove/terraform-aws-iam-role/releases).
 
+Set `instance_profile = {}` on a standard IAM role to create an
+[EC2 instance profile](./examples/instance-profile). The profile inherits the
+role name and path unless you override them. Configure the role to trust
+`ec2.amazonaws.com` and pass `instance_profile_arn` to your Auto Scaling group.
+
+See the [EC2 Auto Scaling service-linked role example](./examples/service-linked-role).
+Set `service_linked_role.aws_service_name` to select this mode. AWS manages the
+role name, trust policy and permissions. Use `custom_suffix` only when the
+service supports it. Use a separate module block to keep an existing standard
+or OIDC role when adding a service-linked role.
+
 📌 For additional usage examples, check the complete list under [`examples/`](./examples) directory.
 
 

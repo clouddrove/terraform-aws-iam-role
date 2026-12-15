@@ -8,6 +8,7 @@
 | enabled | Whether to create Iam role. | `bool` | `true` | no |
 | environment | Environment (e.g. `prod`, `dev`, `staging`). | `string` | `""` | no |
 | force\_detach\_policies | Whether to force detaching any policies the role has before destroying it. | `bool` | `true` | no |
+| instance\_profile | Set to `{}` to create an EC2 instance profile using the standard IAM role's name and path. Override either field if needed. | <pre>object({<br>    name = optional(string)<br>    path = optional(string)<br>  })</pre> | `null` | no |
 | label\_order | Label order, e.g. `name`,`application`. | `list(any)` | <pre>[<br>  "name",<br>  "environment"<br>]</pre> | no |
 | managed\_policy\_arns | Set of exclusive IAM managed policy ARNs to attach to the IAM role | `list(any)` | `[]` | no |
 | managedby | ManagedBy, eg 'CloudDrove' | `string` | `"hello@clouddrove.com"` | no |
@@ -25,14 +26,17 @@
 | policy\_enabled | Whether to Attach Iam policy with role. | `bool` | `false` | no |
 | provider\_url | The URL of the GitHub OIDC identity provider. | `string` | `""` | no |
 | repository | https://github.com/clouddrove/terraform-aws-iam-role | `string` | `""` | no |
+| service\_linked\_role | Create a service-linked role for the specified AWS service. Only set custom\_suffix for services that support it. | <pre>object({<br>    aws_service_name = string<br>    custom_suffix    = optional(string)<br>  })</pre> | `null` | no |
 | tags | Additional tags to apply to all resources managed by the module (merged with module.labels.tags via extra\_tags). | `map(string)` | `{}` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| arn | Module      : Iam Role Description : Terraform module to create Iam Role resource on AWS. |
-| name | Name of specifying the role. |
+| arn | ARN of the IAM, GitHub OIDC or service-linked role. |
+| instance\_profile\_arn | ARN of the EC2 instance profile, or an empty string when disabled. |
+| instance\_profile\_name | Name of the EC2 instance profile, or an empty string when disabled. |
+| name | Name of the standard IAM or service-linked role. |
 | oidc\_role\_arn | The ARN of the GitHub OIDC IAM role. |
 | oidc\_role\_tags | Tags applied to the GitHub OIDC IAM role. |
 | policy | The policy document attached to the role. |

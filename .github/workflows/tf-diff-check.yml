@@ -43,3 +43,23 @@ jobs:
       aws_region: 'ca-central-1'
     secrets: 
       BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
+  tf-checks-instance-profile-example:
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
+    uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
+    with:
+      terraform_directory: './examples/instance-profile/'
+      provider: 'aws'
+      target_branch: 'master'
+      aws_region: 'ca-central-1'
+    secrets:
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
+  tf-checks-service-linked-role-example:
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
+    uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
+    with:
+      terraform_directory: './examples/service-linked-role/'
+      provider: 'aws'
+      target_branch: 'master'
+      aws_region: 'ca-central-1'
+    secrets:
+      BUILD_ROLE: ${{ secrets.BUILD_ROLE }}

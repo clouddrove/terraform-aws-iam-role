@@ -49,6 +49,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 resource "aws_iam_role" "github" {
   name = module.labels.id
+  max_session_duration = var.max_session_duration
   tags = module.labels.tags
   assume_role_policy = var.custom_assume_role_policy != "" ? var.custom_assume_role_policy : jsonencode({
     Version = "2012-10-17",

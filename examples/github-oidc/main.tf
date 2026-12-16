@@ -27,6 +27,7 @@ module "aws_github_oidc_role" {
   provider_url         = "https://token.actions.githubusercontent.com"
   policy_arns          = ["arn:aws:iam::aws:policy/AdministratorAccess"]
   oidc_thumbprint_list = []
+  max_session_duration = 7200
 }
 
 ##-----------------------------------------------------------------------------

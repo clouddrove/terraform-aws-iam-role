@@ -71,6 +71,7 @@ module "github_oidc_role" {
   policy_arns               = var.policy_arns
   oidc_thumbprint_list      = var.oidc_thumbprint_list
   custom_assume_role_policy = var.custom_assume_role_policy
+  max_session_duration      = var.max_session_duration
 }
 
 ##-----------------------------------------------------------------------------

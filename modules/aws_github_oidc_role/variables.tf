@@ -60,6 +60,12 @@ variable "policy_arns" {
   description = "A list of policies/permissions to attach to the IAM role."
 }
 
+variable "max_session_duration" {
+  type        = number
+  default     = 3600
+  description = "The maximum session duration in seconds for the IAM role (3600 to 43200)."
+}
+
 variable "oidc_thumbprint_list" {
   description = "Custom thumbprint list for OIDC provider"
   type        = list(string)
